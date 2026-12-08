@@ -1,6 +1,10 @@
 <script>
   import { months } from './months';
   import { schwabByMonth, isAction, sumAmount } from './schwab';
+  import Loading from './Loading.svelte';
+
+  /** While true, show a loading row instead of month totals. */
+  export let loading = false;
 
   /**
    * Each column computes a month's value from that month's Schwab records.
@@ -96,17 +100,25 @@
         </tr>
       </thead>
       <tbody>
-        {#each $months as month}
-          {@const totals = computeMonthTotals($schwabByMonth[month] || [])}
+        {#if loading}
           <tr>
-            <td>{month}</td>
-            {#each columns as column}
-              <td>{formatAmount(totals[column.name])}</td>
-            {/each}
-            <td></td>
-            <td></td>
+            <td class="loading-cell" colspan={columns.length + 3}>
+              <Loading message="Loading Schwab data..." />
+            </td>
           </tr>
-        {/each}
+        {:else}
+          {#each $months as month}
+            {@const totals = computeMonthTotals($schwabByMonth[month] || [])}
+            <tr>
+              <td>{month}</td>
+              {#each columns as column}
+                <td>{formatAmount(totals[column.name])}</td>
+              {/each}
+              <td></td>
+              <td></td>
+            </tr>
+          {/each}
+        {/if}
       </tbody>
     </table>
   </div>
@@ -150,6 +162,11 @@
 
   tbody td {
     color: #475569;
+  }
+
+  .loading-cell {
+    padding: 2rem 0.75rem;
+    text-align: center;
   }
 
   tbody tr:last-child td {
