@@ -3,6 +3,7 @@
   import { Copy } from '@lucide/svelte';
   import createAuth from '@tridnguyen/auth/spa';
   import Monthly from './Monthly.svelte';
+  import Loading from './Loading.svelte';
   import { schwab } from './schwab';
 
   const authConfig = {
@@ -177,7 +178,9 @@
   <h1>divs</h1>
 
   {#if isLoading}
-    <p>Checking authentication...</p>
+    <div class="loading-block">
+      <Loading message="Checking authentication..." />
+    </div>
   {:else}
     {#if errorMessage}
       <p class="error">{errorMessage}</p>
@@ -185,10 +188,6 @@
 
     {#if authStatus}
       <p class="status">{authStatus}</p>
-    {/if}
-
-    {#if schwabLoading}
-      <p class="status">Loading Schwab data...</p>
     {/if}
 
     {#if isAuthenticated}
@@ -217,7 +216,7 @@
         <p class="error">{schwabError}</p>
       {/if}
 
-      <Monthly />
+      <Monthly loading={schwabLoading} />
     {:else}
       <button type="button" on:click={login}>Log In</button>
     {/if}
