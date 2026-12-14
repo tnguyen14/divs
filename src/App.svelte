@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { Copy } from '@lucide/svelte';
+  import { Copy, Check, LogOut } from '@lucide/svelte';
   import createAuth from '@tridnguyen/auth/spa';
   import Monthly from './Monthly.svelte';
   import Loading from './Loading.svelte';
@@ -23,7 +23,7 @@
   let auth;
   let isLoading = true;
   let isAuthenticated = false;
-  /** @type {{name?: string, email?: string} | null} */
+  /** @type {{name?: string, email?: string, picture?: string} | null} */
   let user = null;
   let token = '';
   let authStatus = '';
@@ -31,6 +31,31 @@
   let schwabLoading = false;
   let schwabError = '';
   let tokenCopyMessage = '';
+  let menuOpen = false;
+  let avatarFailed = false;
+  /** @type {HTMLElement} */
+  let menuEl;
+
+  $: initials = (user?.name || user?.email || '?')
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+
+  /** @param {MouseEvent} event */
+  function handleWindowClick(event) {
+    if (menuOpen && menuEl && !menuEl.contains(/** @type {Node} */ (event.target))) {
+      menuOpen = false;
+    }
+  }
+
+  /** @param {KeyboardEvent} event */
+  function handleKeydown(event) {
+    if (event.key === 'Escape') {
+      menuOpen = false;
+    }
+  }
 
   function isAuthCallback() {
     return (
@@ -47,6 +72,8 @@
     schwabLoading = false;
     schwabError = '';
     tokenCopyMessage = '';
+    menuOpen = false;
+    avatarFailed = false;
   }
 
   async function refreshAuthState() {
@@ -65,7 +92,7 @@
     token = await auth.getTokenSilently();
 
     user = await auth.getUser();
-    authStatus = user?.name ? `Hello, ${user.name}` : 'User is logged in';
+    authStatus = '';
   }
 
   async function initializeAuth() {
@@ -125,7 +152,8 @@
   async function copyToken() {
     try {
       await navigator.clipboard.writeText(token);
-      tokenCopyMessage = 'Token copied to clipboard.';
+      tokenCopyMessage = 'Copied!';
+      setTimeout(() => (tokenCopyMessage = ''), 2000);
     } catch (error) {
       tokenCopyMessage = 'Unable to copy token.';
       console.error('Failed to copy token:', error);
@@ -174,8 +202,60 @@
   });
 </script>
 
+<svelte:window on:click={handleWindowClick} on:keydown={handleKeydown} />
+
 <main class="main">
-  <h1>divs</h1>
+  <header class="app-header">
+    <h1>divs</h1>
+
+    {#if !isLoading && isAuthenticated}
+      <div class="user-menu" bind:this={menuEl}>
+        <button
+          class="avatar-button"
+          type="button"
+          on:click={() => (menuOpen = !menuOpen)}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          aria-label="User menu"
+          title={user?.name || user?.email || 'User'}
+        >
+          {#if user?.picture && !avatarFailed}
+            <img
+              src={user.picture}
+              alt=""
+              referrerpolicy="no-referrer"
+              on:error={() => (avatarFailed = true)}
+            />
+          {:else}
+            <span>{initials}</span>
+          {/if}
+        </button>
+
+        {#if menuOpen}
+          <div class="user-dropdown" role="menu">
+            <div class="px-4 py-3 border-b border-slate-200">
+              <p class="font-semibold text-slate-900 truncate">{user?.name || 'Unknown user'}</p>
+              <p class="text-sm text-slate-500 truncate">{user?.email || 'N/A'}</p>
+            </div>
+            {#if token}
+              <button class="menu-item" type="button" role="menuitem" on:click={copyToken}>
+                {#if tokenCopyMessage === 'Copied!'}
+                  <Check size={16} aria-hidden="true" />
+                {:else}
+                  <Copy size={16} aria-hidden="true" />
+                {/if}
+                {tokenCopyMessage || 'Copy token'}
+              </button>
+            {/if}
+            <button class="menu-item" type="button" role="menuitem" on:click={logout}>
+              <LogOut size={16} aria-hidden="true" />
+              Log out
+            </button>
+          </div>
+        {/if}
+      </div>
+    {/if}
+  </header>
 
   {#if isLoading}
     <div class="loading-block">
@@ -191,27 +271,6 @@
     {/if}
 
     {#if isAuthenticated}
-      <div class="user-card relative pr-12">
-        {#if token}
-          <div class="tooltip tooltip-left absolute right-3 top-3" data-tip={tokenCopyMessage || 'Copy token'}>
-            <button
-              class="btn btn-ghost btn-xs btn-circle"
-              type="button"
-              on:click={copyToken}
-              aria-label="Copy token"
-            >
-              <Copy size={14} aria-hidden="true" />
-            </button>
-          </div>
-        {/if}
-
-        <p><strong>Name:</strong> {user?.name || 'Unknown user'}</p>
-        <p><strong>Email:</strong> {user?.email || 'N/A'}</p>
-      </div>
-      <div class="actions">
-        <button type="button" on:click={logout}>Log Out</button>
-      </div>
-
       {#if schwabError}
         <p class="error">{schwabError}</p>
       {/if}
@@ -222,4 +281,3 @@
     {/if}
   {/if}
 </main>
-
