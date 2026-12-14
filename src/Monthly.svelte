@@ -83,6 +83,12 @@
 
   /** @param {number} amount */
   const formatAmount = (amount) => currency.format(amount);
+
+  /**
+   * The year part of a month label, e.g. 'Dec 2026' => '2026'.
+   * @param {string} month
+   */
+  const yearOf = (month) => month.slice(-4);
 </script>
 
 <section class="monthly">
@@ -96,7 +102,7 @@
             <th scope="col">{column.name}</th>
           {/each}
           <th scope="col">Value</th>
-          <th scope="col">Annualized Dividend %</th>
+          <th scope="col" class="wide">Annualized Dividend %</th>
         </tr>
       </thead>
       <tbody>
@@ -107,9 +113,9 @@
             </td>
           </tr>
         {:else}
-          {#each $months as month}
+          {#each $months as month, i}
             {@const totals = computeMonthTotals($schwabByMonth[month] || [])}
-            <tr>
+            <tr class:year-start={i > 0 && yearOf(month) !== yearOf($months[i - 1])}>
               <td>{month}</td>
               {#each columns as column}
                 <td>{formatAmount(totals[column.name])}</td>
@@ -144,16 +150,34 @@
 
   table {
     width: 100%;
-    min-width: 70rem;
     border-collapse: collapse;
   }
 
   th,
   td {
-    padding: 0.75rem;
+    padding: 0.6rem 0.5rem;
     border-bottom: 1px solid #e2e8f0;
     white-space: nowrap;
     text-align: left;
+  }
+
+  /* Let headers wrap (up to 2 lines) so columns are only as wide as their values. */
+  th {
+    white-space: normal;
+    vertical-align: bottom;
+    line-height: 1.2;
+    min-width: 5.5rem;
+    max-width: 6rem;
+    font-size: 0.875rem;
+  }
+
+  th.wide {
+    min-width: 7.5rem;
+  }
+
+  /* Thicker line where a new year starts (rows run newest first). */
+  tbody tr.year-start td {
+    border-top: 2px solid #cbd5e1;
   }
 
   thead {
