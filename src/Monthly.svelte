@@ -177,7 +177,7 @@
 
   /* Thicker line where a new year starts (rows run newest first). */
   tbody tr.year-start td {
-    border-top: 2px solid #64748b;
+    border-top: 2px solid #cbd5e1;
   }
 
   thead {
