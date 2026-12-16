@@ -146,3 +146,9 @@ button:disabled {
 .menu-item:hover {
   background: #f1f5f9;
 }
+
+.section-heading {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
