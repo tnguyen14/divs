@@ -3,8 +3,10 @@
   import { Copy, Check, LogOut } from '@lucide/svelte';
   import createAuth from '@tridnguyen/auth/spa';
   import Monthly from './Monthly.svelte';
+  import Summary from './Summary.svelte';
   import Loading from './Loading.svelte';
   import { schwab } from './schwab';
+  import { listMeta, listsAudience, listsMetaUrl } from './lists';
 
   const authConfig = {
     domain: 'tridnguyen.auth0.com',
@@ -30,6 +32,8 @@
   let errorMessage = '';
   let schwabLoading = false;
   let schwabError = '';
+  let metaLoading = false;
+  let metaError = '';
   let tokenCopyMessage = '';
   let menuOpen = false;
   let avatarFailed = false;
@@ -71,6 +75,9 @@
     schwab.set(null);
     schwabLoading = false;
     schwabError = '';
+    listMeta.set(null);
+    metaLoading = false;
+    metaError = '';
     tokenCopyMessage = '';
     menuOpen = false;
     avatarFailed = false;
@@ -193,11 +200,40 @@
     }
   }
 
+  /** Load Portfolio and Cost Basis from the lists API, which needs its own token. */
+  async function loadListMeta() {
+    metaLoading = true;
+    metaError = '';
+
+    try {
+      const listsToken = await auth.getTokenSilently({
+        authorizationParams: { audience: listsAudience },
+      });
+      const response = await fetch(listsMetaUrl, {
+        headers: {
+          Authorization: `Bearer ${listsToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Request failed (${response.status})`);
+      }
+
+      listMeta.set(await response.json());
+    } catch (error) {
+      const requestError = /** @type {{message?: string}} */ (error || {});
+      metaError = `Unable to load portfolio values: ${requestError.message || 'unknown error'}`;
+      listMeta.set(null);
+    } finally {
+      metaLoading = false;
+    }
+  }
+
   onMount(async () => {
     await initializeAuth();
 
     if (isAuthenticated) {
-      await loadSchwabData();
+      await Promise.all([loadSchwabData(), loadListMeta()]);
     }
   });
 </script>
@@ -275,6 +311,11 @@
         <p class="error">{schwabError}</p>
       {/if}
 
+      {#if metaError}
+        <p class="error">{metaError}</p>
+      {/if}
+
+      <Summary loading={schwabLoading || metaLoading} />
       <Monthly loading={schwabLoading} />
     {:else}
       <button type="button" on:click={login}>Log In</button>
