@@ -10,7 +10,6 @@
   const dollars = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    maximumFractionDigits: 0,
   });
   const percent = new Intl.NumberFormat('en-US', {
     style: 'percent',
