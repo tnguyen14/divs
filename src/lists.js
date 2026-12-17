@@ -7,7 +7,7 @@ export const listsAudience = 'https://lists.cloud.tridnguyen.com';
 export const listsMetaUrl = `${listsAudience}/divs/tri/meta`;
 
 /**
- * Meta of the divs/tri list, e.g. `{ portfolioValue: 412350, costBasis: 338900 }`.
+ * Meta of the divs/tri list, in integer cents, e.g. `{ portfolioValue: 41235025, costBasis: 33890000 }`.
  * @type {import('svelte/store').Writable<Record<string, unknown> | null>}
  */
 export const listMeta = writable(null);

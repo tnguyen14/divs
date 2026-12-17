@@ -25,6 +25,16 @@ export function toNumber(value) {
 }
 
 /**
+ * Turn a meta value in integer cents into dollars, or null if it isn't a number.
+ * @param {unknown} value
+ * @returns {number | null}
+ */
+export function centsToDollars(value) {
+  const cents = toNumber(value);
+  return cents === null ? null : cents / 100;
+}
+
+/**
  * Compute the summary stats.
  *
  * "12-mo" stats and Avg savings use the last 12 complete months, so the
