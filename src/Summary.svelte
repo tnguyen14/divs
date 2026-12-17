@@ -71,22 +71,22 @@
 
 <section class="summary">
   <h2 class="section-heading">Summary</h2>
-  <div class="grid gap-2 grid-cols-1 sm:grid-cols-3 lg:gap-3 items-start">
+  <div class="grid grid-cols-3 gap-1.5 sm:gap-2 lg:gap-3 items-start">
     {#each groups as group}
-      <div class="rounded-lg border border-slate-200 bg-white px-3 pt-2 pb-0.5 lg:px-4 lg:pt-3 lg:pb-1">
-        <h3 class="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{group.name}</h3>
+      <div class="min-w-0 rounded-lg border border-slate-200 bg-white px-2 pt-1.5 pb-0.5 sm:px-3 sm:pt-2 lg:px-4 lg:pt-3 lg:pb-1">
+        <h3 class="m-0 mb-0.5 text-[0.65rem] leading-tight font-semibold uppercase tracking-wide text-slate-500 sm:mb-1 sm:text-xs">{group.name}</h3>
         <dl class="m-0">
           {#each group.rows as row, i}
             <div
-              class="flex items-baseline justify-between gap-2 py-1.5 lg:py-2"
+              class="flex flex-col py-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2 sm:py-1.5 lg:py-2"
               class:border-b={i < group.rows.length - 1}
               class:border-slate-100={i < group.rows.length - 1}
             >
-              <dt class="text-xs text-slate-600 lg:text-sm">{row.label}</dt>
-              <dd class="m-0 text-right text-sm font-semibold tabular-nums text-slate-900 lg:text-base">
+              <dt class="text-[0.7rem] leading-tight text-slate-600 sm:text-xs lg:text-sm">{row.label}</dt>
+              <dd class="m-0 text-[0.8rem] font-semibold tabular-nums text-slate-900 sm:text-right sm:text-sm lg:text-base">
                 {row.value}
                 {#if row.extra && row.extra !== empty}
-                  <span class="ml-1 inline text-xs font-normal text-slate-500 sm:ml-0 sm:block lg:ml-1 lg:inline lg:text-sm">{row.extra}</span>
+                  <span class="block text-[0.7rem] font-normal text-slate-500 sm:text-xs lg:ml-1 lg:inline lg:text-sm">{row.extra}</span>
                 {/if}
               </dd>
             </div>
