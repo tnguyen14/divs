@@ -2,7 +2,7 @@
   import { months } from './months';
   import { schwab, schwabByMonth } from './schwab';
   import { listMeta } from './lists';
-  import { computeSummary, toNumber } from './summary';
+  import { centsToDollars, computeSummary } from './summary';
 
   /** While true, show dashes instead of numbers. */
   export let loading = false;
@@ -34,8 +34,8 @@
     months: $months,
     byMonth: $schwabByMonth,
     records,
-    portfolioValue: toNumber($listMeta?.portfolioValue),
-    costBasis: toNumber($listMeta?.costBasis),
+    portfolioValue: centsToDollars($listMeta?.portfolioValue),
+    costBasis: centsToDollars($listMeta?.costBasis),
   });
 
   /** @type {{name: string, rows: {label: string, value: string, extra?: string}[]}[]} */
