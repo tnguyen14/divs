@@ -2,6 +2,7 @@
   import { months } from './months';
   import { schwabByMonth } from './schwab';
   import { columns, computeMonthTotals } from './totals';
+  import { accountValueFor, listMeta } from './lists';
   import Loading from './Loading.svelte';
 
   /** While true, show a loading row instead of month totals. */
@@ -46,12 +47,13 @@
         {:else}
           {#each $months as month, i}
             {@const totals = computeMonthTotals($schwabByMonth[month] || [])}
+            {@const value = accountValueFor($listMeta, month)}
             <tr class:year-start={i > 0 && yearOf(month) !== yearOf($months[i - 1])}>
               <td class="group-end">{month}</td>
               {#each columns as column}
                 <td class:group-end={groupEnds.has(column.name)}>{formatAmount(totals[column.name])}</td>
               {/each}
-              <td></td>
+              <td>{value === null ? '' : formatAmount(value)}</td>
               <td></td>
             </tr>
           {/each}
