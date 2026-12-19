@@ -99,6 +99,7 @@
   td {
     padding: 0.6rem 0.5rem;
     border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
     white-space: nowrap;
     text-align: left;
   }
@@ -125,6 +126,11 @@
   /* Thicker divider after Month and at the end of the deposits and withdrawals groups. */
   .group-end {
     border-right: 2px solid #cbd5e1;
+  }
+
+  th:last-child,
+  td:last-child {
+    border-right: none;
   }
 
   thead {
