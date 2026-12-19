@@ -68,6 +68,16 @@
     savings: known(s.avgSavings) ? wholeDollars.format(s.avgSavings) : '',
   };
 
+  /**
+   * The calendar year a projection lands in, `years` from today.
+   * @param {number} years
+   */
+  function resultYear(years) {
+    const date = new Date();
+    date.setMonth(date.getMonth() + Math.round(years * 12));
+    return String(date.getFullYear());
+  }
+
   /** @param {{starting: string, growth: string, years: string, savings: string}} scenario */
   function project(scenario) {
     const typedGrowth = parseInput(scenario.growth);
@@ -75,12 +85,13 @@
     const growth = typedGrowth === null ? s.cagr : typedGrowth / 100;
     const years = parseInput(scenario.years);
     const monthly = parseInput(scenario.savings) ?? s.avgSavings;
+    const year = known(years) ? resultYear(years) : empty;
     if (![starting, growth, years, monthly].every(known)) {
-      return { value: empty, income: empty };
+      return { year, value: empty, income: empty };
     }
     const value = futureValue({ starting, growth, years, monthly });
     const income = known(s.incomeRate) ? wholeDollars.format((value * s.incomeRate) / 12) : empty;
-    return { value: wholeDollars.format(value), income };
+    return { year, value: wholeDollars.format(value), income };
   }
 
   // Recompute whenever an input or a current value changes.
@@ -159,6 +170,13 @@
               </tr>
             {/each}
             <tr class="result first-result">
+              <th scope="row" class="label-col">Year</th>
+              {#each results as result}
+                <td>{result.year}</td>
+              {/each}
+              <td class="add-col"></td>
+            </tr>
+            <tr class="result">
               <th scope="row" class="label-col">Future value</th>
               {#each results as result}
                 <td>{result.value}</td>
