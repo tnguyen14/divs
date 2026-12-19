@@ -17,6 +17,9 @@
    * @param {string} month
    */
   const yearOf = (month) => month.slice(-4);
+
+  /** Columns that close a group (inflows, outflows) and get a thicker divider after them. */
+  const groupEnds = new Set(['Other Deposits', 'Other Withdrawals']);
 </script>
 
 <section class="monthly">
@@ -25,9 +28,9 @@
     <table>
       <thead>
         <tr>
-          <th scope="col">Month</th>
+          <th scope="col" class="group-end">Month</th>
           {#each columns as column}
-            <th scope="col">{column.name}</th>
+            <th scope="col" class:group-end={groupEnds.has(column.name)}>{column.name}</th>
           {/each}
           <th scope="col">Value</th>
           <th scope="col" class="wide">Annualized Dividend %</th>
@@ -44,9 +47,9 @@
           {#each $months as month, i}
             {@const totals = computeMonthTotals($schwabByMonth[month] || [])}
             <tr class:year-start={i > 0 && yearOf(month) !== yearOf($months[i - 1])}>
-              <td>{month}</td>
+              <td class="group-end">{month}</td>
               {#each columns as column}
-                <td>{formatAmount(totals[column.name])}</td>
+                <td class:group-end={groupEnds.has(column.name)}>{formatAmount(totals[column.name])}</td>
               {/each}
               <td></td>
               <td></td>
@@ -101,6 +104,11 @@
   /* Thicker line where a new year starts (rows run newest first). */
   tbody tr.year-start td {
     border-top: 2px solid #cbd5e1;
+  }
+
+  /* Thicker divider after Month and at the end of the deposits and withdrawals groups. */
+  .group-end {
+    border-right: 2px solid #cbd5e1;
   }
 
   thead {
