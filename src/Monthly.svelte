@@ -2,6 +2,7 @@
   import { months } from './months';
   import { schwabByMonth } from './schwab';
   import { columns, computeMonthTotals } from './totals';
+  import { accountValueFor, listMeta } from './lists';
   import Loading from './Loading.svelte';
 
   /** While true, show a loading row instead of month totals. */
@@ -11,6 +12,20 @@
 
   /** @param {number} amount */
   const formatAmount = (amount) => currency.format(amount);
+
+  const percent = new Intl.NumberFormat('en-US', {
+    style: 'percent',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  /**
+   * A month's dividends as a yearly rate of the account value: dividends × 12 ÷ value.
+   * Blank when the month has no account value.
+   * @param {number} dividends
+   * @param {number | null} value
+   */
+  const annualizedDividend = (dividends, value) => (value ? percent.format((dividends * 12) / value) : '');
 
   /**
    * The year part of a month label, e.g. 'Dec 2026' => '2026'.
@@ -46,13 +61,14 @@
         {:else}
           {#each $months as month, i}
             {@const totals = computeMonthTotals($schwabByMonth[month] || [])}
+            {@const value = accountValueFor($listMeta, month)}
             <tr class:year-start={i > 0 && yearOf(month) !== yearOf($months[i - 1])}>
               <td class="group-end">{month}</td>
               {#each columns as column}
                 <td class:group-end={groupEnds.has(column.name)}>{formatAmount(totals[column.name])}</td>
               {/each}
-              <td></td>
-              <td></td>
+              <td>{value === null ? '' : formatAmount(value)}</td>
+              <td>{annualizedDividend(totals['Dividends'], value)}</td>
             </tr>
           {/each}
         {/if}
@@ -83,6 +99,7 @@
   td {
     padding: 0.6rem 0.5rem;
     border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
     white-space: nowrap;
     text-align: left;
   }
@@ -109,6 +126,11 @@
   /* Thicker divider after Month and at the end of the deposits and withdrawals groups. */
   .group-end {
     border-right: 2px solid #cbd5e1;
+  }
+
+  th:last-child,
+  td:last-child {
+    border-right: none;
   }
 
   thead {
