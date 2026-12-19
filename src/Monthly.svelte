@@ -13,6 +13,20 @@
   /** @param {number} amount */
   const formatAmount = (amount) => currency.format(amount);
 
+  const percent = new Intl.NumberFormat('en-US', {
+    style: 'percent',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  /**
+   * A month's dividends as a yearly rate of the account value: dividends × 12 ÷ value.
+   * Blank when the month has no account value.
+   * @param {number} dividends
+   * @param {number | null} value
+   */
+  const annualizedDividend = (dividends, value) => (value ? percent.format((dividends * 12) / value) : '');
+
   /**
    * The year part of a month label, e.g. 'Dec 2026' => '2026'.
    * @param {string} month
@@ -54,7 +68,7 @@
                 <td class:group-end={groupEnds.has(column.name)}>{formatAmount(totals[column.name])}</td>
               {/each}
               <td>{value === null ? '' : formatAmount(value)}</td>
-              <td></td>
+              <td>{annualizedDividend(totals['Dividends'], value)}</td>
             </tr>
           {/each}
         {/if}
