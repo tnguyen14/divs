@@ -97,11 +97,11 @@
   // Recompute whenever an input or a current value changes.
   $: results = (s, loading, scenarios.map(project));
 
-  /** @type {{key: 'starting' | 'growth' | 'years' | 'savings', label: string, blank?: string, inputmode: 'decimal' | 'numeric'}[]} */
+  /** @type {{key: 'starting' | 'growth' | 'years' | 'savings', label: string, blank?: string, note?: string, inputmode: 'decimal' | 'numeric'}[]} */
   const inputs = [
     { key: 'starting', label: 'Starting', blank: 'Portfolio', inputmode: 'decimal' },
     { key: 'growth', label: 'Growth rate %', blank: 'CAGR', inputmode: 'decimal' },
-    { key: 'years', label: 'No. of years', inputmode: 'numeric' },
+    { key: 'years', label: 'No. of years', note: 'and result year', inputmode: 'numeric' },
     { key: 'savings', label: 'Monthly savings', blank: 'Avg savings', inputmode: 'decimal' },
   ];
 </script>
@@ -154,9 +154,21 @@
                 <th scope="row" class="label-col">
                   {input.label}
                   {#if input.blank}<span class="blank-note">blank = {input.blank}</span>{/if}
+                  {#if input.note}<span class="blank-note">{input.note}</span>{/if}
                 </th>
                 {#each scenarios as scenario, i}
                   <td>
+                    {#if input.key === 'years'}
+                      <span class="years-cell">
+                        <span class="year-tag" title="Year this projection lands in">{results[i]?.year ?? ''}</span>
+                        <input
+                          type="text"
+                          inputmode={input.inputmode}
+                          aria-label={`${input.label}, projection ${i + 1}`}
+                          bind:value={scenario[input.key]}
+                        />
+                      </span>
+                    {:else}
                     <input
                       type="text"
                       inputmode={input.inputmode}
@@ -164,19 +176,13 @@
                       placeholder={current[input.key]}
                       bind:value={scenario[input.key]}
                     />
+                    {/if}
                   </td>
                 {/each}
                 <td class="add-col"></td>
               </tr>
             {/each}
             <tr class="result first-result">
-              <th scope="row" class="label-col">Year</th>
-              {#each results as result}
-                <td>{result.year}</td>
-              {/each}
-              <td class="add-col"></td>
-            </tr>
-            <tr class="result">
               <th scope="row" class="label-col">Future value</th>
               {#each results as result}
                 <td>{result.value}</td>
@@ -288,6 +294,22 @@
 
   input::placeholder {
     color: #94a3b8;
+  }
+
+  .years-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .years-cell input {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .year-tag {
+    color: #64748b;
+    font-size: 0.8rem;
   }
 
   .blank-note {
