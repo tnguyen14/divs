@@ -78,6 +78,19 @@
     return String(date.getFullYear());
   }
 
+  /**
+   * Set a projection's No. of years from a typed end year.
+   * Waits for a full 4-digit year that isn't in the past, so typing "20" doesn't jump the years.
+   * @param {number} index
+   * @param {string} text
+   */
+  function setEndYear(index, text) {
+    const typed = text.trim();
+    const thisYear = new Date().getFullYear();
+    if (!/^[0-9]{4}$/.test(typed) || Number(typed) < thisYear) return;
+    scenarios[index].years = String(Number(typed) - thisYear);
+  }
+
   /** @param {{starting: string, growth: string, years: string, savings: string}} scenario */
   function project(scenario) {
     const typedGrowth = parseInput(scenario.growth);
@@ -101,7 +114,7 @@
   const inputs = [
     { key: 'starting', label: 'Starting', blank: 'Portfolio', inputmode: 'decimal' },
     { key: 'growth', label: 'Growth rate %', blank: 'CAGR', inputmode: 'decimal' },
-    { key: 'years', label: 'No. of years', note: 'and result year', inputmode: 'numeric' },
+    { key: 'years', label: 'No. of years', note: '→ end year', inputmode: 'numeric' },
     { key: 'savings', label: 'Monthly savings', blank: 'Avg savings', inputmode: 'decimal' },
   ];
 </script>
@@ -160,12 +173,20 @@
                   <td>
                     {#if input.key === 'years'}
                       <span class="years-cell">
-                        <span class="year-tag" title="Year this projection lands in">{results[i]?.year ?? ''}</span>
                         <input
                           type="text"
                           inputmode={input.inputmode}
                           aria-label={`${input.label}, projection ${i + 1}`}
                           bind:value={scenario[input.key]}
+                        />
+                        <span class="years-sep" aria-hidden="true">→</span>
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          class="year-input"
+                          aria-label={`End year, projection ${i + 1}`}
+                          value={results[i]?.year === empty ? '' : (results[i]?.year ?? '')}
+                          on:input={(event) => setEndYear(i, event.currentTarget.value)}
                         />
                       </span>
                     {:else}
@@ -299,17 +320,21 @@
   .years-cell {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.35rem;
   }
 
   .years-cell input {
-    min-width: 0;
+    min-width: 2.75rem;
     flex: 1;
   }
 
-  .year-tag {
-    color: #64748b;
-    font-size: 0.8rem;
+  .years-cell .year-input {
+    min-width: 4.25rem;
+    flex: 1.4;
+  }
+
+  .years-sep {
+    color: #94a3b8;
   }
 
   .blank-note {
