@@ -4,6 +4,7 @@
   import createAuth from '@tridnguyen/auth/spa';
   import Monthly from './Monthly.svelte';
   import Summary from './Summary.svelte';
+  import Projections from './Projections.svelte';
   import Loading from './Loading.svelte';
   import { schwab } from './schwab';
   import { listMeta, listsAudience, listsMetaUrl } from './lists';
@@ -316,6 +317,7 @@
       {/if}
 
       <Summary loading={schwabLoading || metaLoading} />
+      <Projections loading={schwabLoading || metaLoading} />
       <Monthly loading={schwabLoading} />
     {:else}
       <button type="button" on:click={login}>Log In</button>
