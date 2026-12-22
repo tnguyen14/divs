@@ -65,6 +65,7 @@
     starting: known(s.portfolioValue) ? wholeDollars.format(s.portfolioValue) : '',
     growth: known(s.cagr) ? percent.format(s.cagr) : '',
     years: '',
+    endYear: '',
     savings: known(s.avgSavings) ? wholeDollars.format(s.avgSavings) : '',
   };
 
@@ -110,11 +111,12 @@
   // Recompute whenever an input or a current value changes.
   $: results = (s, loading, scenarios.map(project));
 
-  /** @type {{key: 'starting' | 'growth' | 'years' | 'savings', label: string, blank?: string, note?: string, inputmode: 'decimal' | 'numeric'}[]} */
+  /** @type {{key: 'starting' | 'growth' | 'years' | 'endYear' | 'savings', label: string, blank?: string, inputmode: 'decimal' | 'numeric'}[]} */
   const inputs = [
     { key: 'starting', label: 'Starting', blank: 'Portfolio', inputmode: 'decimal' },
     { key: 'growth', label: 'Growth rate %', blank: 'CAGR', inputmode: 'decimal' },
-    { key: 'years', label: 'No. of years', note: '→ end year', inputmode: 'numeric' },
+    { key: 'years', label: 'No. of years', inputmode: 'numeric' },
+    { key: 'endYear', label: 'End year', inputmode: 'numeric' },
     { key: 'savings', label: 'Monthly savings', blank: 'Avg savings', inputmode: 'decimal' },
   ];
 </script>
@@ -167,36 +169,25 @@
                 <th scope="row" class="label-col">
                   {input.label}
                   {#if input.blank}<span class="blank-note">blank = {input.blank}</span>{/if}
-                  {#if input.note}<span class="blank-note">{input.note}</span>{/if}
                 </th>
                 {#each scenarios as scenario, i}
                   <td>
-                    {#if input.key === 'years'}
-                      <span class="years-cell">
-                        <input
-                          type="text"
-                          inputmode={input.inputmode}
-                          aria-label={`${input.label}, projection ${i + 1}`}
-                          bind:value={scenario[input.key]}
-                        />
-                        <span class="years-sep" aria-hidden="true">→</span>
-                        <input
-                          type="text"
-                          inputmode="numeric"
-                          class="year-input"
-                          aria-label={`End year, projection ${i + 1}`}
-                          value={results[i]?.year === empty ? '' : (results[i]?.year ?? '')}
-                          on:input={(event) => setEndYear(i, event.currentTarget.value)}
-                        />
-                      </span>
+                    {#if input.key === 'endYear'}
+                      <input
+                        type="text"
+                        inputmode="numeric"
+                        aria-label={`${input.label}, projection ${i + 1}`}
+                        value={results[i]?.year === empty ? '' : (results[i]?.year ?? '')}
+                        on:input={(event) => setEndYear(i, event.currentTarget.value)}
+                      />
                     {:else}
-                    <input
-                      type="text"
-                      inputmode={input.inputmode}
-                      aria-label={`${input.label}, projection ${i + 1}`}
-                      placeholder={current[input.key]}
-                      bind:value={scenario[input.key]}
-                    />
+                      <input
+                        type="text"
+                        inputmode={input.inputmode}
+                        aria-label={`${input.label}, projection ${i + 1}`}
+                        placeholder={current[input.key]}
+                        bind:value={scenario[input.key]}
+                      />
                     {/if}
                   </td>
                 {/each}
@@ -279,7 +270,7 @@
     background: #f8fafc;
     font-weight: 600;
     color: #475569;
-    min-width: 7rem;
+    min-width: 5.5rem;
   }
 
   .label-col {
@@ -304,7 +295,7 @@
 
   input {
     width: 100%;
-    min-width: 6.5rem;
+    min-width: 5.5rem;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     padding: 0.3rem 0.5rem;
@@ -314,26 +305,6 @@
   }
 
   input::placeholder {
-    color: #94a3b8;
-  }
-
-  .years-cell {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-
-  .years-cell input {
-    min-width: 2.75rem;
-    flex: 1;
-  }
-
-  .years-cell .year-input {
-    min-width: 4.25rem;
-    flex: 1.4;
-  }
-
-  .years-sep {
     color: #94a3b8;
   }
 
