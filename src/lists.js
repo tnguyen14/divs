@@ -4,10 +4,10 @@ import { writable } from 'svelte/store';
 export const listsAudience = 'https://lists.cloud.tridnguyen.com';
 
 /** The divs list holds portfolio numbers that aren't in the Schwab data. */
-export const listsMetaUrl = `${listsAudience}/divs/tri/meta`;
+export const listsMetaUrl = `${listsAudience}/divs/schwab/meta`;
 
 /**
- * Meta of the divs/tri list, in integer cents, e.g. `{ portfolioValue: 41235025, costBasis: 33890000 }`.
+ * Meta of the divs/schwab list, in integer cents, e.g. `{ portfolioValue: 41235025, costBasis: 33890000 }`.
  * @type {import('svelte/store').Writable<Record<string, unknown> | null>}
  */
 export const listMeta = writable(null);
