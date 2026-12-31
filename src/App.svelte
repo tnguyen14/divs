@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { Copy, Check, LogOut } from '@lucide/svelte';
-  import createAuth from '@tridnguyen/auth/spa';
+  import { createAuth, getToken, handleCallback, needsLogin, redirectForToken } from './auth';
   import Monthly from './Monthly.svelte';
   import Summary from './Summary.svelte';
   import Projections from './Projections.svelte';
@@ -9,12 +9,7 @@
   import { schwab } from './schwab';
   import { listMeta, listsAudience, listsMetaUrl } from './lists';
 
-  const authConfig = {
-    domain: 'tridnguyen.auth0.com',
-    clientId: 'PjP6M9OtNzBT8VerWH6kpFhi3u4LU7bF',
-    audience: 'https://sheets.cloud.tridnguyen.com',
-    scope: 'openid profile email',
-  };
+  const sheetsAudience = 'https://sheets.cloud.tridnguyen.com';
 
   const basePath = import.meta.env.BASE_URL || '/';
   const returnTo = `${window.location.origin}${basePath}`;
@@ -29,6 +24,7 @@
   /** @type {{name?: string, email?: string, picture?: string} | null} */
   let user = null;
   let token = '';
+  let listsToken = '';
   let authStatus = '';
   let errorMessage = '';
   let schwabLoading = false;
@@ -73,6 +69,7 @@
     isAuthenticated = false;
     user = null;
     token = '';
+    listsToken = '';
     schwab.set(null);
     schwabLoading = false;
     schwabError = '';
@@ -97,7 +94,13 @@
       return;
     }
 
-    token = await auth.getTokenSilently();
+    token = await getToken(auth, sheetsAudience);
+
+    try {
+      listsToken = await getToken(auth, listsAudience);
+    } catch (error) {
+      setMetaError(error);
+    }
 
     user = await auth.getUser();
     authStatus = '';
@@ -106,26 +109,26 @@
   async function initializeAuth() {
     try {
       auth = await createAuth({
-        domain: authConfig.domain,
-        clientId: authConfig.clientId,
-        authorizationParams: {
-          redirect_uri: returnTo,
-          audience: authConfig.audience,
-          scope: authConfig.scope,
-        },
-        cacheLocation: 'localstorage',
+        redirect_uri: returnTo,
+        audience: sheetsAudience,
+        scope: 'openid profile email',
       });
 
       if (isAuthCallback()) {
         authStatus = 'Verifying authentication';
-        await auth.handleRedirectCallback();
+        try {
+          await handleCallback(auth);
+        } catch (error) {
+          // An earlier login may still be valid, so carry on and check it.
+          errorMessage = `Authentication error: ${/** @type {Error} */ (error).message}`;
+        }
         window.history.replaceState({}, document.title, returnTo);
       }
 
       await refreshAuthState();
     } catch (error) {
       const authError = /** @type {{error?: string, message?: string}} */ (error || {});
-      if (authError?.error === 'login_required' || authError?.error === 'unauthorized') {
+      if (authError?.error === 'unauthorized' || needsLogin(error)) {
         clearAuthState();
       } else {
         errorMessage = `Authentication error: ${authError?.message || JSON.stringify(authError)}`;
@@ -140,7 +143,7 @@
       return;
     }
     authStatus = 'Redirecting to login';
-    auth.loginWithRedirect();
+    redirectForToken(auth, sheetsAudience);
   }
 
   function logout() {
@@ -201,15 +204,22 @@
     }
   }
 
+  /** @param {unknown} error */
+  function setMetaError(error) {
+    const requestError = /** @type {{message?: string}} */ (error || {});
+    metaError = `Unable to load portfolio values: ${requestError.message || 'unknown error'}`;
+  }
+
   /** Load Portfolio and Cost Basis from the lists API, which needs its own token. */
   async function loadListMeta() {
+    if (!listsToken) {
+      return;
+    }
+
     metaLoading = true;
     metaError = '';
 
     try {
-      const listsToken = await auth.getTokenSilently({
-        authorizationParams: { audience: listsAudience },
-      });
       const response = await fetch(listsMetaUrl, {
         headers: {
           Authorization: `Bearer ${listsToken}`,
@@ -222,8 +232,7 @@
 
       listMeta.set(await response.json());
     } catch (error) {
-      const requestError = /** @type {{message?: string}} */ (error || {});
-      metaError = `Unable to load portfolio values: ${requestError.message || 'unknown error'}`;
+      setMetaError(error);
       listMeta.set(null);
     } finally {
       metaLoading = false;
