@@ -1,4 +1,4 @@
-import { createAuth0Client } from '@auth0/auth0-spa-js';
+import createAuthClient from '@tridnguyen/auth/spa';
 
 const loginErrors = ['missing_refresh_token', 'invalid_grant', 'login_required', 'mfa_required'];
 
@@ -25,11 +25,8 @@ let returnedFrom;
  * @param {import('@auth0/auth0-spa-js').AuthorizationParams} authorizationParams
  */
 export function createAuth(authorizationParams) {
-  return createAuth0Client({
-    domain: 'tridnguyen.auth0.com',
+  return createAuthClient({
     clientId: 'PjP6M9OtNzBT8VerWH6kpFhi3u4LU7bF',
-    cacheLocation: 'localstorage',
-    useRefreshTokens: true,
     useRefreshTokensFallback: false,
     authorizationParams,
   });
