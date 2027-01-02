@@ -95,11 +95,17 @@
     const monthly = parseInput(scenario.savings) ?? s.avgSavings;
     const yearsText = years === null ? '' : String(years);
     if (![starting, growth, years, monthly].every(known)) {
-      return { years: yearsText, value: empty, income: empty };
+      return { years: yearsText, value: empty, dividend: empty, income: empty };
     }
     const value = futureValue({ starting, growth, years, monthly });
-    const income = known(s.incomeRate) ? wholeDollars.format((value * s.incomeRate) / 12) : empty;
-    return { years: yearsText, value: wholeDollars.format(value), income };
+    /** @param {number | null} rate */
+    const monthlyAt = (rate) => (known(rate) ? wholeDollars.format((value * rate) / 12) : empty);
+    return {
+      years: yearsText,
+      value: wholeDollars.format(value),
+      dividend: monthlyAt(s.dividendRate),
+      income: monthlyAt(s.incomeRate),
+    };
   }
 
   // Recompute whenever an input or a current value changes.
@@ -196,6 +202,13 @@
               <td class="add-col"></td>
             </tr>
             <tr class="result">
+              <th scope="row" class="label-col">Monthly dividend</th>
+              {#each results as result}
+                <td>{result.dividend}</td>
+              {/each}
+              <td class="add-col"></td>
+            </tr>
+            <tr class="result">
               <th scope="row" class="label-col">Monthly income</th>
               {#each results as result}
                 <td>{result.income}</td>
@@ -206,8 +219,9 @@
         </table>
       </div>
       <p class="hint">
-        Gray values are current values, used when a field is blank. Monthly income is future value × Income rate
-        {known(s.incomeRate) ? `(${percent.format(s.incomeRate)})` : ''} ÷ 12.
+        Gray values are current values, used when a field is blank. Monthly dividend is future value × Dividend rate
+        {known(s.dividendRate) ? `(${percent.format(s.dividendRate)})` : ''} ÷ 12, and monthly income is future value
+        × Income rate {known(s.incomeRate) ? `(${percent.format(s.incomeRate)})` : ''} ÷ 12.
       </p>
     </div>
   {/if}
