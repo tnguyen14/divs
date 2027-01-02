@@ -12,7 +12,7 @@ import { monthFormatter, months } from './months';
  * @param {unknown} value
  * @returns {Date | null}
  */
-function parseDate(value) {
+export function parseDate(value) {
 	const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(value ?? '').trim());
 	if (!match) {
 		return null;

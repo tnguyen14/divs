@@ -17,6 +17,9 @@ export function needsLogin(error) {
  */
 let returnedFrom;
 
+/** The URL hash to restore after the redirect that led to this page load. */
+export let returnHash = '';
+
 /**
  * `useRefreshTokensFallback` must stay off. The fallback asks for tokens in a
  * hidden iframe, which fails when the browser blocks third-party cookies, and
@@ -34,11 +37,18 @@ export function createAuth(authorizationParams) {
 
 /**
  * Redirect to Auth0 for a token. Without a prompt when the user has a session.
+ * Remembers the page (URL hash), since Auth0 only returns to the app's base URL.
  * @param {import('@auth0/auth0-spa-js').Auth0Client} auth
  * @param {string} audience
  */
 export function redirectForToken(auth, audience) {
-  return auth.loginWithRedirect({ authorizationParams: { audience }, appState: { audience } });
+  return auth.loginWithRedirect({ authorizationParams: { audience }, appState: { audience, hash: location.hash } });
+}
+
+/** @param {{audience?: string, hash?: string} | undefined} appState */
+function readAppState(appState) {
+  returnedFrom = appState?.audience;
+  returnHash = appState?.hash ?? '';
 }
 
 /**
@@ -48,9 +58,9 @@ export function redirectForToken(auth, audience) {
 export async function handleCallback(auth) {
   try {
     const { appState } = await auth.handleRedirectCallback();
-    returnedFrom = appState?.audience;
+    readAppState(appState);
   } catch (error) {
-    returnedFrom = /** @type {any} */ (error)?.appState?.audience;
+    readAppState(/** @type {any} */ (error)?.appState);
     throw error;
   }
 }

@@ -2,10 +2,12 @@
   import { onMount } from 'svelte';
   import { Copy, Check, LogOut } from '@lucide/svelte';
   import { patchJson } from 'simple-fetch';
-  import { createAuth, getToken, handleCallback, needsLogin, redirectForToken } from './auth';
+  import { createAuth, getToken, handleCallback, needsLogin, redirectForToken, returnHash } from './auth';
   import Monthly from './Monthly.svelte';
   import Summary from './Summary.svelte';
   import Projections from './Projections.svelte';
+  import Transactions from './Transactions.svelte';
+  import { page, pages, syncPage } from './page';
   import Loading from './Loading.svelte';
   import { schwab } from './schwab';
   import { accountValuePatch, listMeta, listsAudience, listsMetaUrl, mergeMeta } from './lists';
@@ -124,7 +126,8 @@
           // An earlier login may still be valid, so carry on and check it.
           errorMessage = `Authentication error: ${/** @type {Error} */ (error).message}`;
         }
-        window.history.replaceState({}, document.title, returnTo);
+        window.history.replaceState({}, document.title, returnTo + returnHash);
+        syncPage();
       }
 
       await refreshAuthState();
@@ -292,6 +295,14 @@
 
 <main class="main">
   <header class="app-header">
+    {#if !isLoading && isAuthenticated}
+      <nav class="page-nav" aria-label="Pages">
+        {#each pages as name}
+          <a href={`#/${name}`} aria-current={$page === name ? 'page' : undefined}>{name}</a>
+        {/each}
+      </nav>
+    {/if}
+
     <h1>invest</h1>
 
     {#if !isLoading && isAuthenticated}
@@ -361,13 +372,17 @@
         <p class="error">{schwabError}</p>
       {/if}
 
-      {#if metaError}
-        <p class="error">{metaError}</p>
-      {/if}
+      {#if $page === 'schwab'}
+        <Transactions loading={schwabLoading} />
+      {:else}
+        {#if metaError}
+          <p class="error">{metaError}</p>
+        {/if}
 
-      <Summary loading={schwabLoading || metaLoading} onSavePortfolioValue={savePortfolioValue} />
-      <Projections loading={schwabLoading || metaLoading} />
-      <Monthly loading={schwabLoading} onSaveAccountValue={saveAccountValue} />
+        <Summary loading={schwabLoading || metaLoading} onSavePortfolioValue={savePortfolioValue} />
+        <Projections loading={schwabLoading || metaLoading} />
+        <Monthly loading={schwabLoading} onSaveAccountValue={saveAccountValue} />
+      {/if}
     {:else}
       <button type="button" on:click={login}>Log In</button>
     {/if}
