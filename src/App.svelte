@@ -252,7 +252,7 @@
 
 <main class="main">
   <header class="app-header">
-    <h1>divs</h1>
+    <h1>invest</h1>
 
     {#if !isLoading && isAuthenticated}
       <div class="user-menu" bind:this={menuEl}>
