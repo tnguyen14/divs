@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { Copy, Check, LogOut } from '@lucide/svelte';
   import { patchJson } from 'simple-fetch';
+  import { clearCache, createCache } from '@tridnguyen/client-cache';
   import { createAuth, getToken, handleCallback, needsLogin, redirectForToken } from './auth';
   import Monthly from './Monthly.svelte';
   import Summary from './Summary.svelte';
@@ -67,7 +68,39 @@
     );
   }
 
+  // Saved data shows at once and is loaded again in the background when it's old.
+  // Each API has its own cache, so that one failing doesn't hold back the other.
+  const cachePrefix = 'invest:cache:';
+  const schwabCache = createCache({
+    prefix: cachePrefix,
+    sources: { schwab: () => loadJson(schwabUrl, token) },
+    onChange: (values) => schwab.set(values.schwab),
+    onError: (error) => (schwabError = `These transactions may be out of date: ${errorText(error)}`),
+  });
+  const metaCache = createCache({
+    prefix: cachePrefix,
+    sources: { meta: () => loadJson(listsMetaUrl, listsToken) },
+    onChange: (values) => listMeta.set(values.meta),
+    onError: (error) => (metaError = `Portfolio values may be out of date: ${errorText(error)}`),
+  });
+
+  /** @param {unknown} error */
+  const errorText = (error) => /** @type {{message?: string} | null} */ (error)?.message || 'unknown error';
+
+  /**
+   * @param {string} url
+   * @param {string} accessToken
+   */
+  async function loadJson(url, accessToken) {
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+    if (!response.ok) {
+      throw new Error(`Request failed (${response.status})`);
+    }
+    return response.json();
+  }
+
   function clearAuthState() {
+    clearCache(cachePrefix);
     isAuthenticated = false;
     user = null;
     token = '';
@@ -184,19 +217,7 @@
     schwabError = '';
 
     try {
-      const response = await fetch(schwabUrl, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Request failed (${response.status})`);
-      }
-
-      const payload = await response.json();
-      schwab.set(payload);
+      await schwabCache.load();
     } catch (error) {
       const requestError = /** @type {{message?: string}} */ (error || {});
       schwabError = requestError.message || 'Unable to call /schwab endpoint.';
@@ -208,8 +229,7 @@
 
   /** @param {unknown} error */
   function setMetaError(error) {
-    const requestError = /** @type {{message?: string}} */ (error || {});
-    metaError = `Unable to load portfolio values: ${requestError.message || 'unknown error'}`;
+    metaError = `Unable to load portfolio values: ${errorText(error)}`;
   }
 
   /** Load Portfolio and Cost Basis from the lists API, which needs its own token. */
@@ -222,17 +242,7 @@
     metaError = '';
 
     try {
-      const response = await fetch(listsMetaUrl, {
-        headers: {
-          Authorization: `Bearer ${listsToken}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Request failed (${response.status})`);
-      }
-
-      listMeta.set(await response.json());
+      await metaCache.load();
     } catch (error) {
       setMetaError(error);
       listMeta.set(null);
@@ -266,7 +276,9 @@
       );
     }
 
-    listMeta.update((meta) => mergeMeta(meta, patch));
+    const meta = mergeMeta($listMeta, patch);
+    listMeta.set(meta);
+    metaCache.update({ meta });
   }
 
   /** @param {number | null} dollars */
