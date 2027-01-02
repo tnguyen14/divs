@@ -270,7 +270,11 @@
   }
 
   /** @param {number | null} dollars */
-  const savePortfolioValue = (dollars) => saveListMeta({ portfolioValue: dollarsToCents(dollars) });
+  async function savePortfolioValue(dollars) {
+    // The summary stats need a portfolio value, so unlike a month it can't be cleared.
+    if (dollars === null) throw new Error('Enter an amount above $0.');
+    await saveListMeta({ portfolioValue: dollarsToCents(dollars) });
+  }
 
   /**
    * @param {string} month - a month label, e.g. 'Nov 2026'
