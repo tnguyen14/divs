@@ -35,6 +35,15 @@ export function centsToDollars(value) {
 }
 
 /**
+ * Turn dollars into the integer cents stored in meta.
+ * @param {number | null} dollars
+ * @returns {number | null}
+ */
+export function dollarsToCents(dollars) {
+  return dollars === null ? null : Math.round(dollars * 100);
+}
+
+/**
  * Compute the summary stats.
  *
  * "12-mo" stats and Avg savings use the last 12 complete months, so the

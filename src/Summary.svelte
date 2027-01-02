@@ -3,9 +3,12 @@
   import { schwab, schwabByMonth } from './schwab';
   import { listMeta } from './lists';
   import { centsToDollars, computeSummary } from './summary';
+  import EditableMoney from './EditableMoney.svelte';
 
   /** While true, show dashes instead of numbers. */
   export let loading = false;
+  /** @type {(dollars: number | null) => Promise<void>} */
+  export let onSavePortfolioValue;
 
   const dollars = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -37,12 +40,12 @@
     costBasis: centsToDollars($listMeta?.costBasis),
   });
 
-  /** @type {{name: string, rows: {label: string, value: string, extra?: string}[]}[]} */
+  /** @type {{name: string, rows: {label: string, value: string, extra?: string, editable?: boolean}[]}[]} */
   $: groups = [
     {
       name: 'Portfolio',
       rows: [
-        { label: 'Portfolio', value: money(s.portfolioValue) },
+        { label: 'Portfolio', value: money(s.portfolioValue), editable: true },
         { label: 'Cost Basis', value: money(s.costBasis) },
         { label: 'Cash Balance', value: money(s.cashBalance) },
         { label: 'Avg savings', value: money(s.avgSavings) },
@@ -78,13 +81,22 @@
         <dl class="m-0">
           {#each group.rows as row, i}
             <div
-              class="flex items-baseline justify-between gap-2 py-1.5 lg:py-2"
+              class="flex flex-wrap items-baseline justify-between gap-x-2 py-1.5 lg:py-2"
               class:border-b={i < group.rows.length - 1}
               class:border-slate-100={i < group.rows.length - 1}
             >
               <dt class="text-xs text-slate-600 lg:text-sm">{row.label}</dt>
-              <dd class="m-0 text-right text-sm font-semibold tabular-nums text-slate-900 lg:text-base">
-                {row.value}
+              <dd class="m-0 ml-auto text-right text-sm font-semibold tabular-nums text-slate-900 lg:text-base">
+                {#if row.editable && !loading && $listMeta}
+                  <EditableMoney
+                    label="portfolio value"
+                    required
+                    value={s.portfolioValue}
+                    onSave={onSavePortfolioValue}
+                  />
+                {:else}
+                  {row.value}
+                {/if}
                 {#if row.extra && row.extra !== empty}
                   <span class="ml-1 inline text-xs font-normal text-slate-500 sm:ml-0 sm:block lg:ml-1 lg:inline lg:text-sm">{row.extra}</span>
                 {/if}

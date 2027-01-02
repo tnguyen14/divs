@@ -1,13 +1,15 @@
 <script>
   import { onMount } from 'svelte';
   import { Copy, Check, LogOut } from '@lucide/svelte';
+  import { patchJson } from 'simple-fetch';
   import { createAuth, getToken, handleCallback, needsLogin, redirectForToken } from './auth';
   import Monthly from './Monthly.svelte';
   import Summary from './Summary.svelte';
   import Projections from './Projections.svelte';
   import Loading from './Loading.svelte';
   import { schwab } from './schwab';
-  import { listMeta, listsAudience, listsMetaUrl } from './lists';
+  import { accountValuePatch, listMeta, listsAudience, listsMetaUrl, mergeMeta } from './lists';
+  import { dollarsToCents } from './summary';
 
   const sheetsAudience = 'https://sheets.cloud.tridnguyen.com';
 
@@ -239,6 +241,44 @@
     }
   }
 
+  /**
+   * Save some meta fields. The API merges deeply, so all other fields, including
+   * other months of accountValues, stay as they are.
+   * @param {Record<string, any>} patch
+   */
+  async function saveListMeta(patch) {
+    try {
+      // The page may have been open for a while, so don't rely on the token from page load.
+      // Not getToken(), which could leave the page and lose what was typed.
+      listsToken = await auth.getTokenSilently({ authorizationParams: { audience: listsAudience } });
+    } catch (error) {
+      throw new Error(
+        needsLogin(error) ? 'Your login expired. Refresh the page and try again.' : 'Not saved. Please try again.',
+      );
+    }
+
+    try {
+      await patchJson(listsMetaUrl, patch, { headers: { Authorization: `Bearer ${listsToken}` } });
+    } catch (error) {
+      const status = /** @type {{response?: Response}} */ (error).response?.status;
+      throw new Error(
+        status ? `Not saved (error ${status}). Please try again.` : 'Not saved. Check your connection and try again.',
+      );
+    }
+
+    listMeta.update((meta) => mergeMeta(meta, patch));
+  }
+
+  /** @param {number | null} dollars */
+  const savePortfolioValue = (dollars) => saveListMeta({ portfolioValue: dollarsToCents(dollars) });
+
+  /**
+   * @param {string} month - a month label, e.g. 'Nov 2026'
+   * @param {number | null} dollars - null clears the month
+   */
+  const saveAccountValue = (month, dollars) =>
+    saveListMeta(accountValuePatch($listMeta, month, dollarsToCents(dollars)));
+
   onMount(async () => {
     await initializeAuth();
 
@@ -325,9 +365,9 @@
         <p class="error">{metaError}</p>
       {/if}
 
-      <Summary loading={schwabLoading || metaLoading} />
+      <Summary loading={schwabLoading || metaLoading} onSavePortfolioValue={savePortfolioValue} />
       <Projections loading={schwabLoading || metaLoading} />
-      <Monthly loading={schwabLoading} />
+      <Monthly loading={schwabLoading} onSaveAccountValue={saveAccountValue} />
     {:else}
       <button type="button" on:click={login}>Log In</button>
     {/if}
