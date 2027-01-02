@@ -1,8 +1,8 @@
 <script>
   import { onMount } from 'svelte';
   import { Copy, Check, LogOut } from '@lucide/svelte';
-  import { patchJson } from 'simple-fetch';
   import { clearCache, createCache } from '@tridnguyen/client-cache';
+  import { patchJson } from 'simple-fetch';
   import { createAuth, getToken, handleCallback, needsLogin, redirectForToken } from './auth';
   import Monthly from './Monthly.svelte';
   import Summary from './Summary.svelte';
