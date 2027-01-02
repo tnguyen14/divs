@@ -93,6 +93,36 @@ button:disabled {
   margin: 0;
 }
 
+.page-nav {
+  position: absolute;
+  left: 0;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.page-nav a {
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.page-nav a:hover,
+.page-nav a[aria-current='page'] {
+  background: #f1f5f9;
+}
+
+.page-nav a[aria-current='page'] {
+  color: #0f766e;
+}
+
+/* On phones the page links and user menu leave no room for the title. */
+@media (max-width: 560px) {
+  .page-nav + h1 {
+    display: none;
+  }
+}
+
 .user-menu {
   position: absolute;
   right: 0;
