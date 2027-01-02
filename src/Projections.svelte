@@ -9,10 +9,13 @@
   /** While true, the current values aren't known yet. */
   export let loading = false;
 
-  const storageKey = 'divs:projections';
+  // v2 saves each projection's end year rather than its number of years,
+  // so a projection keeps targeting the same year as time passes.
+  const storageKey = 'divs:projections:v2';
   let open = false;
 
-  /** @type {{starting: string, growth: string, years: string, savings: string}[]} */
+  /** @typedef {{starting: string, growth: string, endYear: string, savings: string}} Scenario */
+  /** @type {Scenario[]} */
   let scenarios = loadScenarios();
 
   function loadScenarios() {
@@ -69,43 +72,34 @@
     savings: known(s.avgSavings) ? wholeDollars.format(s.avgSavings) : '',
   };
 
-  /**
-   * The calendar year a projection lands in, `years` from today.
-   * @param {number} years
-   */
-  function resultYear(years) {
-    const date = new Date();
-    date.setMonth(date.getMonth() + Math.round(years * 12));
-    return String(date.getFullYear());
-  }
+  const thisYear = new Date().getFullYear();
 
   /**
-   * Set a projection's No. of years from a typed end year.
-   * Waits for a full 4-digit year that isn't in the past, so typing "20" doesn't jump the years.
+   * Set a projection's end year from a typed No. of years.
    * @param {number} index
    * @param {string} text
    */
-  function setEndYear(index, text) {
-    const typed = text.trim();
-    const thisYear = new Date().getFullYear();
-    if (!/^[0-9]{4}$/.test(typed) || Number(typed) < thisYear) return;
-    scenarios[index].years = String(Number(typed) - thisYear);
+  function setYears(index, text) {
+    const years = parseInput(text);
+    if (years === null || years < 0) return;
+    scenarios[index].endYear = String(thisYear + Math.round(years));
   }
 
-  /** @param {{starting: string, growth: string, years: string, savings: string}} scenario */
+  /** @param {Scenario} scenario */
   function project(scenario) {
     const typedGrowth = parseInput(scenario.growth);
     const starting = parseInput(scenario.starting) ?? s.portfolioValue;
     const growth = typedGrowth === null ? s.cagr : typedGrowth / 100;
-    const years = parseInput(scenario.years);
+    const endYear = parseInput(scenario.endYear);
+    const years = endYear === null || endYear < thisYear ? null : endYear - thisYear;
     const monthly = parseInput(scenario.savings) ?? s.avgSavings;
-    const year = known(years) ? resultYear(years) : empty;
+    const yearsText = years === null ? '' : String(years);
     if (![starting, growth, years, monthly].every(known)) {
-      return { year, value: empty, income: empty };
+      return { years: yearsText, value: empty, income: empty };
     }
     const value = futureValue({ starting, growth, years, monthly });
     const income = known(s.incomeRate) ? wholeDollars.format((value * s.incomeRate) / 12) : empty;
-    return { year, value: wholeDollars.format(value), income };
+    return { years: yearsText, value: wholeDollars.format(value), income };
   }
 
   // Recompute whenever an input or a current value changes.
@@ -172,13 +166,13 @@
                 </th>
                 {#each scenarios as scenario, i}
                   <td>
-                    {#if input.key === 'endYear'}
+                    {#if input.key === 'years'}
                       <input
                         type="text"
                         inputmode="numeric"
                         aria-label={`${input.label}, projection ${i + 1}`}
-                        value={results[i]?.year === empty ? '' : (results[i]?.year ?? '')}
-                        on:input={(event) => setEndYear(i, event.currentTarget.value)}
+                        value={results[i]?.years ?? ''}
+                        on:input={(event) => setYears(i, event.currentTarget.value)}
                       />
                     {:else}
                       <input
