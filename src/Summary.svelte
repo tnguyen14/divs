@@ -7,8 +7,8 @@
 
   /** While true, show dashes instead of numbers. */
   export let loading = false;
-  /** @type {(dollars: number | null) => Promise<void>} */
-  export let onSavePortfolioValue;
+  /** @type {(field: 'portfolioValue' | 'costBasis', dollars: number | null) => Promise<void>} */
+  export let onSave;
 
   const dollars = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -40,13 +40,13 @@
     costBasis: centsToDollars($listMeta?.costBasis),
   });
 
-  /** @type {{name: string, rows: {label: string, value: string, extra?: string, editable?: boolean}[]}[]} */
+  /** @type {{name: string, rows: {label: string, value: string, extra?: string, field?: 'portfolioValue' | 'costBasis'}[]}[]} */
   $: groups = [
     {
       name: 'Portfolio',
       rows: [
-        { label: 'Portfolio', value: money(s.portfolioValue), editable: true },
-        { label: 'Cost Basis', value: money(s.costBasis) },
+        { label: 'Portfolio', value: money(s.portfolioValue), field: 'portfolioValue' },
+        { label: 'Cost Basis', value: money(s.costBasis), field: 'costBasis' },
         { label: 'Cash Balance', value: money(s.cashBalance) },
         { label: 'Avg savings', value: money(s.avgSavings) },
       ],
@@ -87,12 +87,12 @@
             >
               <dt class="text-xs text-slate-600 lg:text-sm">{row.label}</dt>
               <dd class="m-0 ml-auto text-right text-sm font-semibold tabular-nums text-slate-900 lg:text-base">
-                {#if row.editable && !loading && $listMeta}
+                {#if row.field && !loading && $listMeta}
                   <EditableMoney
-                    label="portfolio value"
+                    label={row.label}
                     required
-                    value={s.portfolioValue}
-                    onSave={onSavePortfolioValue}
+                    value={s[row.field]}
+                    onSave={(dollars) => onSave(row.field, dollars)}
                   />
                 {:else}
                   {row.value}

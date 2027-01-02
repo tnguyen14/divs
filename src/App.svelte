@@ -284,8 +284,11 @@
     metaCache.update({ meta });
   }
 
-  /** @param {number | null} dollars */
-  const savePortfolioValue = (dollars) => saveListMeta({ portfolioValue: dollarsToCents(dollars) });
+  /**
+   * @param {'portfolioValue' | 'costBasis'} field
+   * @param {number | null} dollars
+   */
+  const saveSummaryValue = (field, dollars) => saveListMeta({ [field]: dollarsToCents(dollars) });
 
   /**
    * @param {string} month - a month label, e.g. 'Nov 2026'
@@ -391,7 +394,7 @@
           <p class="error">{metaError}</p>
         {/if}
 
-        <Summary loading={schwabLoading || metaLoading} onSavePortfolioValue={savePortfolioValue} />
+        <Summary loading={schwabLoading || metaLoading} onSave={saveSummaryValue} />
         <Projections loading={schwabLoading || metaLoading} />
         <Monthly loading={schwabLoading} onSaveAccountValue={saveAccountValue} />
       {/if}

@@ -71,7 +71,8 @@
     {/if}
   </form>
 {:else}
-  <span class="inline-flex items-center gap-1">
+  <!-- Blue marks values entered by hand, as in spreadsheets. Calculated values stay black. -->
+  <span class="inline-flex items-center gap-1 text-blue-700">
     <button type="button" class="icon-button plain {editClass}" aria-label={`Edit ${label}`} on:click={edit}>
       <Pencil size={14} aria-hidden="true" />
     </button>
