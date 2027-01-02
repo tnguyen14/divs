@@ -4,9 +4,12 @@
   import { columns, computeMonthTotals } from './totals';
   import { accountValueFor, listMeta } from './lists';
   import Loading from './Loading.svelte';
+  import EditableMoney from './EditableMoney.svelte';
 
   /** While true, show a loading row instead of month totals. */
   export let loading = false;
+  /** @type {(month: string, dollars: number | null) => Promise<void>} */
+  export let onSaveAccountValue;
 
   const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
@@ -59,7 +62,7 @@
             </td>
           </tr>
         {:else}
-          {#each $months as month, i}
+          {#each $months as month, i (month)}
             {@const totals = computeMonthTotals($schwabByMonth[month] || [])}
             {@const value = accountValueFor($listMeta, month)}
             <tr class:year-start={i > 0 && yearOf(month) !== yearOf($months[i - 1])}>
@@ -67,7 +70,17 @@
               {#each columns as column}
                 <td class:group-end={groupEnds.has(column.name)}>{formatAmount(totals[column.name])}</td>
               {/each}
-              <td>{value === null ? '' : formatAmount(value)}</td>
+              <td>
+                <EditableMoney
+                  label={`${month} value`}
+                  display={value === null ? '' : formatAmount(value)}
+                  {value}
+                  editable={$listMeta !== null}
+                  clearable
+                  subtle
+                  onSave={(dollars) => onSaveAccountValue(month, dollars)}
+                />
+              </td>
               <td>{annualizedDividend(totals['Dividends'], value)}</td>
             </tr>
           {/each}
