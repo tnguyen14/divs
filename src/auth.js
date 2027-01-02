@@ -17,8 +17,8 @@ export function needsLogin(error) {
  */
 let returnedFrom;
 
-/** The URL hash to restore after the redirect that led to this page load. */
-export let returnHash = '';
+/** The URL path to restore after the redirect that led to this page load. */
+export let returnPath = '';
 
 /**
  * `useRefreshTokensFallback` must stay off. The fallback asks for tokens in a
@@ -37,18 +37,18 @@ export function createAuth(authorizationParams) {
 
 /**
  * Redirect to Auth0 for a token. Without a prompt when the user has a session.
- * Remembers the page (URL hash), since Auth0 only returns to the app's base URL.
+ * Remembers the page (URL path), since Auth0 only returns to the app's base URL.
  * @param {import('@auth0/auth0-spa-js').Auth0Client} auth
  * @param {string} audience
  */
 export function redirectForToken(auth, audience) {
-  return auth.loginWithRedirect({ authorizationParams: { audience }, appState: { audience, hash: location.hash } });
+  return auth.loginWithRedirect({ authorizationParams: { audience }, appState: { audience, path: location.pathname } });
 }
 
-/** @param {{audience?: string, hash?: string} | undefined} appState */
+/** @param {{audience?: string, path?: string} | undefined} appState */
 function readAppState(appState) {
   returnedFrom = appState?.audience;
-  returnHash = appState?.hash ?? '';
+  returnPath = appState?.path ?? '';
 }
 
 /**

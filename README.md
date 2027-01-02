@@ -17,9 +17,11 @@ npm run build
 
 ## Pages
 
-Pages live in the URL hash: `#/divs` (the default) for the dividend summary,
-projections and monthly totals, and `#/schwab` for the list of Schwab
-transactions.
+- `/invest/`: the divs page, with the dividend summary, projections and monthly totals
+- `/invest/schwab`: the list of Schwab transactions
+
+To add a page, add its path to `src/page.js` and make a copy of `index.html` for
+it in the `build` script, so that GitHub Pages can serve the URL.
 
 ## Schwab URL Configuration
 
