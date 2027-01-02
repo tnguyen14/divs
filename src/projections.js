@@ -31,12 +31,12 @@ export function parseInput(text) {
 }
 
 /**
- * The projections shown the first time. A blank field means "use the current value"
- * (Portfolio, CAGR or Avg savings), so these cover current and custom growth and savings.
+ * The projections shown the first time: 2030 and 2035, each with current and custom savings.
+ * A blank field means "use the current value" (Portfolio, CAGR or Avg savings).
  */
 export const defaultScenarios = [
-  { starting: '', growth: '', years: '10', savings: '' },
-  { starting: '', growth: '', years: '10', savings: '3000' },
-  { starting: '', growth: '7', years: '10', savings: '' },
-  { starting: '', growth: '7', years: '10', savings: '3000' },
+  { starting: '', growth: '', endYear: '2030', savings: '' },
+  { starting: '', growth: '', endYear: '2030', savings: '3000' },
+  { starting: '', growth: '', endYear: '2035', savings: '' },
+  { starting: '', growth: '', endYear: '2035', savings: '3000' },
 ];
