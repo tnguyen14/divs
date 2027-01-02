@@ -36,7 +36,7 @@ export function parseInput(text) {
  */
 export const defaultScenarios = [
   { starting: '', growth: '', endYear: '2030', savings: '' },
-  { starting: '', growth: '', endYear: '2030', savings: '3000' },
+  { starting: '', growth: '', endYear: '2030', savings: '4000' },
   { starting: '', growth: '', endYear: '2035', savings: '' },
-  { starting: '', growth: '', endYear: '2035', savings: '3000' },
+  { starting: '', growth: '', endYear: '2035', savings: '4000' },
 ];
