@@ -90,6 +90,7 @@
                 {#if row.editable && !loading && $listMeta}
                   <EditableMoney
                     label="portfolio value"
+                    required
                     value={s.portfolioValue}
                     onSave={onSavePortfolioValue}
                   />

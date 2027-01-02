@@ -8,6 +8,8 @@
   export let value = null;
   /** @type {(dollars: number | null) => Promise<void>} Null clears the value. Rejects with a readable message. */
   export let onSave;
+  /** Whether the value can't be cleared. */
+  export let required = false;
   /** Extra classes for the edit button. */
   export let editClass = '';
 
@@ -19,6 +21,10 @@
   let text = '';
   let error = '';
 
+  $: dollars = toNumber(text);
+  // The form can't be submitted, by button or Enter, while Save is disabled.
+  $: valid = text.trim() === '' ? !required : dollars > 0;
+
   function edit() {
     text = formatted(value);
     error = '';
@@ -29,12 +35,6 @@
   const selectText = (input) => input.select();
 
   async function save() {
-    const dollars = toNumber(text);
-    if (text.trim() && !(dollars > 0)) {
-      error = 'Enter an amount above $0.';
-      return;
-    }
-
     saving = true;
     error = '';
     try {
@@ -59,7 +59,7 @@
         use:selectText
         on:keydown={(event) => event.key === 'Escape' && (editing = false)}
       />
-      <button class="icon-button" disabled={saving} aria-label={`Save ${label}`}>
+      <button class="icon-button" disabled={saving || !valid} aria-label={`Save ${label}`}>
         <Check size={16} aria-hidden="true" />
       </button>
       <button type="button" class="icon-button plain" disabled={saving} aria-label="Cancel" on:click={() => (editing = false)}>
