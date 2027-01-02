@@ -1,4 +1,4 @@
-# divs
+# invest
 
 Bare-minimum Svelte app scaffolded with Vite.
 
