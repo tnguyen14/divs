@@ -202,14 +202,20 @@
               <td class="add-col"></td>
             </tr>
             <tr class="result">
-              <th scope="row" class="label-col">Monthly dividend</th>
+              <th scope="row" class="label-col">
+                Monthly dividend
+                {#if known(s.dividendRate)}<span class="blank-note">Dividend rate {percent.format(s.dividendRate)}</span>{/if}
+              </th>
               {#each results as result}
                 <td>{result.dividend}</td>
               {/each}
               <td class="add-col"></td>
             </tr>
             <tr class="result">
-              <th scope="row" class="label-col">Monthly income</th>
+              <th scope="row" class="label-col">
+                Monthly income
+                {#if known(s.incomeRate)}<span class="blank-note">Income rate {percent.format(s.incomeRate)}</span>{/if}
+              </th>
               {#each results as result}
                 <td>{result.income}</td>
               {/each}
@@ -218,11 +224,6 @@
           </tbody>
         </table>
       </div>
-      <p class="hint">
-        Gray values are current values, used when a field is blank. Monthly dividend is future value × Dividend rate
-        {known(s.dividendRate) ? `(${percent.format(s.dividendRate)})` : ''} ÷ 12, and monthly income is future value
-        × Income rate {known(s.incomeRate) ? `(${percent.format(s.incomeRate)})` : ''} ÷ 12.
-      </p>
     </div>
   {/if}
 </section>
@@ -368,9 +369,4 @@
     background: #f0fdfa;
   }
 
-  .hint {
-    margin: 0.5rem 0 0;
-    font-size: 0.75rem;
-    color: #64748b;
-  }
 </style>
