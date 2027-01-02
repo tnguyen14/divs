@@ -1,14 +1,10 @@
 <script>
-  import { Search } from '@lucide/svelte';
   import { months } from './months';
   import { parseDate, schwabByMonth, sumAmount } from './schwab';
-  import { searchMatcher } from './transactions';
   import Loading from './Loading.svelte';
 
   /** While true, show a loading row instead of transactions. */
   export let loading = false;
-
-  let search = '';
 
   const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   const dayFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
@@ -25,32 +21,13 @@
   /** @param {import('./schwab').SchwabRecord[]} records */
   const total = (records) => sumAmount(records, () => true);
 
-  $: matchesSearch = searchMatcher(search, Object.values($schwabByMonth).flat());
   $: groups = $months
-    .map((month) => ({ month, records: $schwabByMonth[month].filter(matchesSearch) }))
+    .map((month) => ({ month, records: $schwabByMonth[month] }))
     .filter((group) => group.records.length > 0);
-  $: shown = groups.flatMap((group) => group.records);
 </script>
 
 <section class="transactions">
   <h2 class="sr-only">Schwab transactions</h2>
-  <label class="search">
-    <Search size={16} aria-hidden="true" />
-    <input
-      type="search"
-      bind:value={search}
-      placeholder="Symbol, description or note"
-      aria-label="Search transactions"
-    />
-  </label>
-
-  {#if !loading}
-    <p class="result" aria-live="polite">
-      <span>{formatCount(shown.length)}</span>
-      <span>Total <strong>{formatAmount(total(shown))}</strong></span>
-    </p>
-  {/if}
-
   <div class="table-wrap">
     <table>
       <thead>
@@ -111,42 +88,6 @@
   .transactions {
     margin-top: 1rem;
     text-align: left;
-  }
-
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: 17rem;
-    margin-bottom: 0.9rem;
-    padding: 0.4rem 0.6rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    color: #64748b;
-  }
-
-  .search:focus-within {
-    outline: 2px solid #0f766e;
-  }
-
-  .search input {
-    width: 100%;
-    border: none;
-    outline: none;
-    color: #0f172a;
-  }
-
-  .result {
-    display: flex;
-    justify-content: space-between;
-    margin: 0 0 0.5rem;
-    color: #475569;
-    font-size: 0.9rem;
-  }
-
-  .result strong {
-    color: #0f172a;
-    font-variant-numeric: tabular-nums;
   }
 
   .table-wrap {
@@ -240,10 +181,6 @@
 
   /* On narrow screens, each transaction is two lines: date, symbol, amount, then action and type. */
   @media (max-width: 960px) {
-    .search {
-      width: 100%;
-    }
-
     thead,
     .description,
     .quantity,
