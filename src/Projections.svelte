@@ -95,11 +95,17 @@
     const monthly = parseInput(scenario.savings) ?? s.avgSavings;
     const yearsText = years === null ? '' : String(years);
     if (![starting, growth, years, monthly].every(known)) {
-      return { years: yearsText, value: empty, income: empty };
+      return { years: yearsText, value: empty, dividend: empty, income: empty };
     }
     const value = futureValue({ starting, growth, years, monthly });
-    const income = known(s.incomeRate) ? wholeDollars.format((value * s.incomeRate) / 12) : empty;
-    return { years: yearsText, value: wholeDollars.format(value), income };
+    /** @param {number | null} rate */
+    const monthlyAt = (rate) => (known(rate) ? wholeDollars.format((value * rate) / 12) : empty);
+    return {
+      years: yearsText,
+      value: wholeDollars.format(value),
+      dividend: monthlyAt(s.dividendRate),
+      income: monthlyAt(s.incomeRate),
+    };
   }
 
   // Recompute whenever an input or a current value changes.
@@ -196,7 +202,20 @@
               <td class="add-col"></td>
             </tr>
             <tr class="result">
-              <th scope="row" class="label-col">Monthly income</th>
+              <th scope="row" class="label-col">
+                Monthly dividend
+                {#if known(s.dividendRate)}<span class="blank-note">Dividend rate {percent.format(s.dividendRate)}</span>{/if}
+              </th>
+              {#each results as result}
+                <td>{result.dividend}</td>
+              {/each}
+              <td class="add-col"></td>
+            </tr>
+            <tr class="result">
+              <th scope="row" class="label-col">
+                Monthly income
+                {#if known(s.incomeRate)}<span class="blank-note">Income rate {percent.format(s.incomeRate)}</span>{/if}
+              </th>
               {#each results as result}
                 <td>{result.income}</td>
               {/each}
@@ -205,10 +224,6 @@
           </tbody>
         </table>
       </div>
-      <p class="hint">
-        Gray values are current values, used when a field is blank. Monthly income is future value × Income rate
-        {known(s.incomeRate) ? `(${percent.format(s.incomeRate)})` : ''} ÷ 12.
-      </p>
     </div>
   {/if}
 </section>
@@ -354,9 +369,4 @@
     background: #f0fdfa;
   }
 
-  .hint {
-    margin: 0.5rem 0 0;
-    font-size: 0.75rem;
-    color: #64748b;
-  }
 </style>
