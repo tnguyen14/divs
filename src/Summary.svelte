@@ -23,7 +23,7 @@
 
   const empty = '—';
   /** @param {(value: number) => string} format */
-  const show = (format) => (/** @type {number | null} */ value) =>
+  $: show = (format) => (/** @type {number | null} */ value) =>
     loading || value === null || !Number.isFinite(value) ? empty : format(value);
   $: money = show((value) => dollars.format(value));
   $: signedMoney = show((value) => (value > 0 ? '+' : '') + dollars.format(value));
