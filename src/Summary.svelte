@@ -87,12 +87,10 @@
             >
               <dt class="text-xs text-slate-600 lg:text-sm">{row.label}</dt>
               <dd class="m-0 ml-auto text-right text-sm font-semibold tabular-nums text-slate-900 lg:text-base">
-                {#if row.editable}
+                {#if row.editable && !loading && $listMeta}
                   <EditableMoney
                     label="portfolio value"
-                    display={row.value}
                     value={s.portfolioValue}
-                    editable={!loading && $listMeta !== null}
                     onSave={onSavePortfolioValue}
                   />
                 {:else}

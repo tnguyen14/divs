@@ -71,15 +71,14 @@
                 <td class:group-end={groupEnds.has(column.name)}>{formatAmount(totals[column.name])}</td>
               {/each}
               <td>
-                <EditableMoney
-                  label={`${month} value`}
-                  display={value === null ? '' : formatAmount(value)}
-                  {value}
-                  editable={$listMeta !== null}
-                  clearable
-                  subtle
-                  onSave={(dollars) => onSaveAccountValue(month, dollars)}
-                />
+                {#if $listMeta}
+                  <EditableMoney
+                    label={`${month} value`}
+                    {value}
+                    editClass="edit-value"
+                    onSave={(dollars) => onSaveAccountValue(month, dollars)}
+                  />
+                {/if}
               </td>
               <td>{annualizedDividend(totals['Dividends'], value)}</td>
             </tr>
@@ -152,6 +151,17 @@
 
   tbody td {
     color: #475569;
+  }
+
+  /* Edit buttons sit after the value, hidden until the row is hovered where the device has hover. */
+  td :global(.edit-value) {
+    order: 1;
+  }
+
+  @media (hover: hover) {
+    tr:not(:hover) :global(.edit-value:not(:focus-visible)) {
+      opacity: 0;
+    }
   }
 
   .loading-cell {
