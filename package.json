@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@lucide/svelte": "^1.17.0",
-    "@tridnguyen/auth": "^8.1.0"
+    "@tridnguyen/auth": "^8.1.0",
+    "simple-fetch": "^2.2.3"
   }
 }

@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { Copy, Check, LogOut } from '@lucide/svelte';
+  import { patchJson } from 'simple-fetch';
   import { createAuth, getToken, handleCallback, needsLogin, redirectForToken } from './auth';
   import Monthly from './Monthly.svelte';
   import Summary from './Summary.svelte';
@@ -256,22 +257,13 @@
       );
     }
 
-    let response;
     try {
-      response = await fetch(listsMetaUrl, {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${listsToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(patch),
-      });
-    } catch {
-      throw new Error('Not saved. Check your connection and try again.');
-    }
-
-    if (!response.ok) {
-      throw new Error(`Not saved (error ${response.status}). Please try again.`);
+      await patchJson(listsMetaUrl, patch, { headers: { Authorization: `Bearer ${listsToken}` } });
+    } catch (error) {
+      const status = /** @type {{response?: Response}} */ (error).response?.status;
+      throw new Error(
+        status ? `Not saved (error ${status}). Please try again.` : 'Not saved. Check your connection and try again.',
+      );
     }
 
     listMeta.update((meta) => mergeMeta(meta, patch));
