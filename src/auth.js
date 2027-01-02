@@ -26,7 +26,7 @@ let returnedFrom;
  */
 export function createAuth(authorizationParams) {
   return createAuthClient({
-    clientId: 'PjP6M9OtNzBT8VerWH6kpFhi3u4LU7bF',
+    clientId: 'IxcfVZqCVF9b5FS2NVVnElOeBnoNG02Z',
     useRefreshTokensFallback: false,
     authorizationParams,
   });
